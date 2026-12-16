@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>مصاريفي</title>
+<meta name="claude:search" content="متتبع مصروفات شهري وسنوي بالعربي. تسجلين المصروفات كبنود تحت أقسام، وتحددين ميزانية لكل شهر وترين الباقي. تصميم كروت بألوان بينك وبيج.">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0);padding-bottom:env(safe-area-inset-bottom,0);--bg:#f6ece0;--card:#fffaf5;--ink:#4a2c36;--mute:#80606a;--pink:#d9839b;--soft:#f5d5dc;--btn:#9e3f5c;--on:#fff;--bad:#b3261e}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#251a1e;--card:#32242a;--ink:#f7e9e3;--mute:#c9aab2;--pink:#d9839b;--soft:#52323d;--btn:#eaa3b7;--on:#2b151d;--bad:#ff9c94}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#251a1e;--card:#32242a;--ink:#f7e9e3;--mute:#c9aab2;--pink:#d9839b;--soft:#52323d;--btn:#eaa3b7;--on:#2b151d;--bad:#ff9c94}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Baloo Bhaijaan 2',Tahoma,sans-serif}
+main{max-width:900px;margin:auto;padding:20px 16px}
+h1{margin:0 0 12px;font-weight:800}
+input,button{font:inherit;color:var(--ink);background:var(--card);border:1.5px solid var(--soft);border-radius:10px;padding:6px 10px;min-width:0}
+button{background:var(--btn);border-color:var(--btn);color:var(--on);cursor:pointer}
+.sum{background:var(--soft);border-radius:24px;padding:18px;margin:14px 0}
+.big{font-size:2.2rem;font-weight:800}
+.bar{height:12px;background:var(--card);border-radius:9px;overflow:hidden;margin:8px 0}
+.bar i{display:block;height:100%;background:var(--btn)}
+.bad{color:var(--bad);font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;align-items:start}
+.card{background:var(--card);border-radius:18px;padding:14px;border-top:6px solid var(--pink)}
+h2{display:flex;justify-content:space-between;gap:8px;font-size:1.05rem;margin:0 0 8px}
+ul{list-style:none;padding:0;margin:0 0 10px}
+li{display:flex;gap:8px;align-items:center;padding:3px 0;border-bottom:1px dashed var(--soft)}
+li span{flex:1;overflow-wrap:anywhere}
+li button{background:none;border:0;color:var(--mute);padding:0 6px}
+form{display:flex;gap:6px}
+form input[name=n]{flex:2;width:0}form input[name=a]{flex:1;width:0}
+.empty{color:var(--mute);font-size:.9rem}
+[hidden]{display:none!important}
+.months{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}
+.months button{background:var(--card);color:var(--ink);border:0;border-top:6px solid var(--pink);border-radius:18px;padding:20px 10px;font-size:1.2rem;font-weight:800}
+.months small{display:block;font-size:.85rem;font-weight:400;color:var(--mute)}
+.pick{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:18px 0}
+.pick button[aria-pressed=false]{background:none;color:var(--ink)}
+.t2 .months{grid-template-columns:1fr;gap:0;background:var(--card);border-radius:8px;border-inline-start:14px double var(--pink);padding:4px 14px}
+.t2 .months button{display:flex;justify-content:space-between;align-items:center;gap:8px;border:0;border-bottom:1.5px solid var(--soft);border-radius:0;padding:12px 4px}
+.t2 .card{border-radius:6px;border-top:0;border-inline-start:8px double var(--pink)}
+.t2 .sum{border-radius:8px}
+.t3 .months{grid-template-columns:repeat(auto-fill,minmax(105px,1fr))}
+.t3 .months button{aspect-ratio:1;border:4px solid var(--pink);border-radius:50%;background:var(--soft);padding:4px;font-size:1.05rem}
+.t3 .months small{font-size:.7rem}
+.t3 .card{border-radius:36px;border:3px solid var(--soft);padding:20px}
+.t3 input,.t3 form button{border-radius:30px}
+</style>
+</head>
+<body>
+<main>
+<h1>مصاريفي ٢٠٢٧</h1>
+<div id="home">
+  <section class="sum"><div>إجمالي السنة</div><div class="big" id="all"></div></section>
+  <div class="months" id="months"></div>
+  <div class="pick" id="pick">اختاري الشكل:</div>
+</div>
+<div id="page" hidden>
+<button id="back">رجوع للشهور</button>
+<h2 id="title"></h2>
+<section class="sum">
+  <div>مصروف الشهر</div>
+  <div class="big" id="total"></div>
+  <label>ميزانية الشهر <input type="number" id="budget" min="0" step="any" inputmode="decimal"></label>
+  <div class="bar"><i id="fill"></i></div>
+  <div id="left"></div>
+  <div id="year"></div>
+</section>
+<div class="grid" id="grid"></div>
+</div>
+<p class="empty" id="note">بياناتك محفوظة على المتصفح ده بس.</p>
+</main>
+<script>
+const CATS=['🍽️ الأكل والمشروبات','📚 التعليم','🚗 المواصلات والعربية','🛒 السوق وطلبات البيت','🎉 الأعياد والمناسبات','✨ أخرى'];
+const $=id=>document.getElementById(id);
+let data={};
+try{data=JSON.parse(localStorage.getItem('masareef'))||{}}catch(e){}
+function save(){try{localStorage.setItem('masareef',JSON.stringify(data))}catch(e){$('note').textContent='المتصفح مش سامح بالحفظ، البيانات هتتمسح لما تقفلي الصفحة.'}}
+const MONTHS=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+const key=i=>'2027-'+String(i+1).padStart(2,'0');
+let cur=key(0);
+const month=k=>data[k]||{budget:'',items:[]};
+const sum=a=>a.reduce((s,x)=>s+x.a,0);
+const money=n=>n.toLocaleString('ar-EG',{maximumFractionDigits:2})+' ج.م';
+function edit(){return data[cur]||(data[cur]={budget:'',items:[]})}
+function totals(){
+  const m=month(cur),t=sum(m.items),b=+m.budget;
+  $('total').textContent=money(t);
+  $('fill').style.width=b?Math.min(100,t/b*100)+'%':'0';
+  $('left').textContent=!b?'اكتبي الميزانية عشان يظهرلك الباقي':t>b?'عديتي الميزانية بـ '+money(t-b):'الباقي '+money(b-t);
+  $('left').className=b&&t>b?'bad':'';
+  const y=cur.slice(0,4);
+  $('year').textContent='إجمالي سنة '+y+': '+money(Object.keys(data).filter(k=>k.startsWith(y)).reduce((s,k)=>s+sum(data[k].items),0));
+}
+function render(){
+  const m=month(cur);
+  $('budget').value=m.budget;
+  $('grid').replaceChildren(...CATS.map((name,c)=>{
+    const card=document.createElement('section');card.className='card';
+    const items=m.items.filter(x=>x.c===c);
+    card.innerHTML='<h2><span></span><span></span></h2><ul></ul><form><input name="n" placeholder="البند" aria-label="اسم البند" required><input name="a" type="number" min="0.01" step="any" inputmode="decimal" placeholder="المبلغ" aria-label="المبلغ" required><button>ضيفي</button></form>';
+    const [h,v]=card.querySelectorAll('h2 span');h.textContent=name;v.textContent=money(sum(items));
+    const ul=card.querySelector('ul');
+    if(!items.length)ul.innerHTML='<li class="empty">لسه مفيش بنود</li>';
+    items.forEach(x=>{
+      const li=document.createElement('li'),s=document.createElement('span'),p=document.createElement('b'),del=document.createElement('button');
+      s.textContent=x.n;p.textContent=money(x.a);del.textContent='✕';del.setAttribute('aria-label','حذف '+x.n);
+      del.onclick=()=>{m.items.splice(m.items.indexOf(x),1);save();render()};
+      li.append(s,p,del);ul.append(li);
+    });
+    const f=card.querySelector('form');
+    f.onsubmit=e=>{e.preventDefault();
+      edit().items.push({c,n:f.elements.n.value.trim(),a:+f.elements.a.value});save();render();
+      $('grid').children[c].querySelector('input').focus()};
+    return card;
+  }));
+  totals();
+}
+function home(){
+  $('page').hidden=true;$('home').hidden=false;
+  $('all').textContent=money(MONTHS.reduce((s,_,i)=>s+sum(month(key(i)).items),0));
+  $('months').replaceChildren(...MONTHS.map((n,i)=>{
+    const b=document.createElement('button'),s=document.createElement('small');
+    b.textContent=n;s.textContent=money(sum(month(key(i)).items));b.append(s);
+    b.onclick=()=>{cur=key(i);$('title').textContent='شهر '+n;$('home').hidden=true;$('page').hidden=false;render();scrollTo(0,0)};
+    return b;
+  }));
+}
+$('back').onclick=home;
+let theme='t1';
+try{theme=localStorage.getItem('masareef-theme')||'t1'}catch(e){}
+const looks={t1:'كروت',t2:'أجندة',t3:'دوائر'};
+function setTheme(t){
+  theme=t;document.body.className=t;
+  try{localStorage.setItem('masareef-theme',t)}catch(e){}
+  for(const b of $('pick').children)b.setAttribute('aria-pressed',b.dataset.t===t);
+}
+for(const t in looks){const b=document.createElement('button');b.dataset.t=t;b.textContent=looks[t];b.onclick=()=>setTheme(t);$('pick').append(b)}
+setTheme(looks[theme]?theme:'t1');
+$('budget').oninput=e=>{edit().budget=e.target.value;save();totals()};
+home();
+</script>
+</body>
+</html>
